@@ -26,8 +26,10 @@ Usage:
   plugin_api_cli.py grant <id> <capability>
 """
 import base64
+import hashlib
 import json
 import os
+import secrets
 import sys
 import time
 import urllib.error
@@ -97,8 +99,14 @@ def claims_of(token):
 
 def login(read_only=False):
     scopes = "openid plugin:read" if read_only else ALL_SCOPES
+    # Client requires PKCE (S256), including for the device grant.
+    verifier = secrets.token_urlsafe(64)
+    challenge = base64.urlsafe_b64encode(
+        hashlib.sha256(verifier.encode()).digest()).rstrip(b"=").decode()
     code, d = http("POST", ISSUER + "/protocol/openid-connect/auth/device",
-                   data={"client_id": CLIENT, "scope": scopes}, form=True)
+                   data={"client_id": CLIENT, "scope": scopes,
+                         "code_challenge": challenge,
+                         "code_challenge_method": "S256"}, form=True)
     if code != 200:
         sys.exit(f"device flow start failed: {code} {d}")
     print(f"Open: {d['verification_uri']}")
@@ -114,7 +122,8 @@ def login(read_only=False):
                         data={"grant_type":
                               "urn:ietf:params:oauth:grant-type:device_code",
                               "device_code": d["device_code"],
-                              "client_id": CLIENT}, form=True)
+                              "client_id": CLIENT,
+                              "code_verifier": verifier}, form=True)
         if code == 200:
             save_tokens(d2)
             c = claims_of(d2["access_token"])

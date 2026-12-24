@@ -15,7 +15,10 @@ RUN mkdir -p /app /data \
  && curl -fsSL -o /tmp/soulshale.tar.xz \
    "https://github.com/hthoene/soulshale/releases/download/v${SOULSHALE_VERSION}+mc${SOULSHALE_MC}/soulshale-${SOULSHALE_VERSION}-mc${SOULSHALE_MC}-linux-x86_64.tar.xz" \
  && echo "${SOULSHALE_TARBALL_SHA256}  /tmp/soulshale.tar.xz" | sha256sum -c - \
- && tar -xJf /tmp/soulshale.tar.xz -C /app && rm /tmp/soulshale.tar.xz && ls -lh /app
+ && tar -xJf /tmp/soulshale.tar.xz -C /app && rm /tmp/soulshale.tar.xz \
+ && mv "/app/soulshale-${SOULSHALE_VERSION}-mc${SOULSHALE_MC}-linux-x86_64" /app/soulshale \
+ && mv "/app/soulshale-${SOULSHALE_VERSION}-mc${SOULSHALE_MC}-linux-x86_64-gnu" /app/soulshale-gnu \
+ && chmod +x /app/soulshale /app/soulshale-gnu && ls -lh /app
 
 # Vanilla server jar (MC 26.4.1, pinned SHA-1) baked host-side so first
 # start extracts offline. Fetched from Mojang at build, not redistributed.

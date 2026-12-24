@@ -39,6 +39,6 @@ COPY supervisor.py /app/supervisor.py
 COPY plugin_api.py /app/plugin_api.py
 COPY entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh
-# 25565 Minecraft (supervisor), 8080 plugin API (set PLUGIN_API_TOKEN)
+# 25565 Minecraft (supervisor), 8080 plugin API (Keycloak JWT auth)
 EXPOSE 25565 8080
 ENTRYPOINT ["/entrypoint.sh"]

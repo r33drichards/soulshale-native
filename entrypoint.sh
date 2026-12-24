@@ -69,8 +69,10 @@ export SOULSHALE_GUEST_CMD="/app/soulshale-gnu run --dir /data"
 # version swap invalidates stale checkpoint envelopes.
 export SOULSHALE_WASM_PATH=/app/soulshale-gnu
 
-# Dynamic WASM plugin upload API sidecar: only when PLUGIN_API_TOKEN set.
-if [ -n "${PLUGIN_API_TOKEN:-}" ]; then
-  python3 /app/plugin_api.py &
-fi
+# Dynamic WASM plugin upload API sidecar. Auth is Keycloak JWT only
+# (no shared bearer token); issuer/audience overridable by Railway
+# variables, defaults point at Robert's Keycloak `codex` realm.
+export PLUGIN_API_OIDC_ISSUER="${PLUGIN_API_OIDC_ISSUER:-https://keycloak-production-295b.up.railway.app/realms/codex}"
+export PLUGIN_API_OIDC_AUDIENCE="${PLUGIN_API_OIDC_AUDIENCE:-soulshale-plugin-api}"
+python3 /app/plugin_api.py &
 exec python3 /app/supervisor.py

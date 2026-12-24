@@ -1,0 +1,9 @@
+*.tar.gz
+*.tar.xz
+*.wasm
+*.jar
+soulshale*
+.env
+__pycache__/
+server/
+data/

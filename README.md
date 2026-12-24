@@ -48,11 +48,11 @@ the old `PLUGIN_API_TOKEN` is rejected like any other invalid token.
 The API validates RS256 signatures against the realm JWKS (cached,
 refreshed on key rotation), checks issuer/audience/expiry, and
 requires a scope per endpoint. Audience `soulshale-plugin-api`
-isolates these tokens from other services in the realm (e.g. Astra).
+isolates these tokens from other services.
 
-Keycloak setup (existing instance, `codex` realm — Robert's identity
-already lives there, so no second password; isolation is by client,
-audience, and scope):
+Keycloak setup (existing instance, dedicated `soulshale` realm —
+separate from the `codex` realm; human user `robert`, credentials in
+Robert's Passkey Vault entry "Keycloak soulshale realm - robert"):
 
 - Client scopes `plugin:read`, `plugin:write`, `plugin:grant`, each
   carrying the `soulshale-plugin-api` audience mapper.
@@ -128,7 +128,7 @@ retry while it wakes.
   Dockerfile and the layer pin in `entrypoint.sh` together, redeploy.
   Layer and server versions must move together.
 - Rotate/revoke API access: disable or re-secret the Keycloak clients
-  (`soulshale-plugin-api-cli` / `-service`) in the `codex` realm;
+  (`soulshale-plugin-api-cli` / `-service`) in the `soulshale` realm;
   short-lived JWTs expire on their own. There is no bearer token.
 - Roll back a bad plugin: re-PUT the backup bytes from
   `plugins/wasm/.backups/`.

@@ -2,7 +2,7 @@
 """CLI for the soulshale-native plugin API, authenticated via Keycloak.
 
 Human login uses the OAuth 2.0 device authorization flow against the
-`soulshale-plugin-api-cli` client in the Keycloak `codex` realm: run
+`soulshale-plugin-api-cli` client in the dedicated Keycloak `soulshale` realm: run
 `login`, open the printed URL, enter the code, sign in as yourself.
 Tokens are cached at ~/.config/soulshale-plugin-api/tokens.json
 (mode 600) and refreshed automatically. No shared bearer token exists.
@@ -12,7 +12,7 @@ Automation can instead use the `soulshale-plugin-api-service` client
 
 Env:
   SOULSHALE_PLUGIN_API   default https://soulshale-native-production.up.railway.app
-  SOULSHALE_OIDC_ISSUER  default https://keycloak-production-295b.up.railway.app/realms/codex
+  SOULSHALE_OIDC_ISSUER  default https://keycloak-production-295b.up.railway.app/realms/soulshale
   SOULSHALE_OIDC_CLIENT  default soulshale-plugin-api-cli
 
 Usage:
@@ -41,7 +41,7 @@ API = os.environ.get(
     "https://soulshale-native-production.up.railway.app").rstrip("/")
 ISSUER = os.environ.get(
     "SOULSHALE_OIDC_ISSUER",
-    "https://keycloak-production-295b.up.railway.app/realms/codex"
+    "https://keycloak-production-295b.up.railway.app/realms/soulshale"
 ).rstrip("/")
 CLIENT = os.environ.get("SOULSHALE_OIDC_CLIENT",
                         "soulshale-plugin-api-cli")
@@ -146,8 +146,14 @@ def access_token():
     if not doc:
         sys.exit("not signed in; run: plugin_api_cli.py login")
     try:
-        if claims_of(doc["access_token"])["exp"] > time.time() + 30:
+        claims = claims_of(doc["access_token"])
+        if claims.get("iss") != ISSUER:
+            sys.exit("cached token is from a different realm; "
+                     "run: plugin_api_cli.py login")
+        if claims["exp"] > time.time() + 30:
             return doc["access_token"]
+    except SystemExit:
+        raise
     except Exception:
         pass
     if doc.get("refresh_token"):

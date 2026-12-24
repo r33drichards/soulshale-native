@@ -15,13 +15,13 @@ iss/aud/exp checked, per-endpoint scope required:
   grant                              plugin:grant
 Tokens come from the `soulshale-plugin-api-cli` client (human, device
 flow; see plugin_api_cli.py) or `soulshale-plugin-api-service`
-(automation, client credentials) in the Keycloak `codex` realm.
+(automation, client credentials) in the dedicated Keycloak `soulshale` realm.
 Audience `soulshale-plugin-api` isolates these tokens from other
 services in the realm. Token values are never logged.
 
 Env:
   PLUGIN_API_OIDC_ISSUER   required, e.g.
-                           https://keycloak.../realms/codex
+                           https://keycloak.../realms/soulshale
   PLUGIN_API_OIDC_AUDIENCE default soulshale-plugin-api
   PLUGIN_API_OIDC_JWKS_URL default <issuer>/protocol/openid-connect/certs
   PLUGIN_API_PORT        default 8080

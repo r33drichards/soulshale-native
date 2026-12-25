@@ -38,10 +38,13 @@ gamemode=survival
 force-gamemode=true
 PROPS
 fi
-# lmoik op level 4 (offline UUID); survival default, /gamemode switching.
-cat > /data/ops.json <<'OPS'
+# Seed lmoik op level 4 (offline UUID) only on first boot.
+# Preserve operators added or removed in-game across container restarts.
+if [ ! -f /data/ops.json ]; then
+  cat > /data/ops.json <<'OPS'
 [{"uuid":"a2400532-9c6b-3a52-bd64-a424df1d9a93","name":"lmoik","level":4,"bypassesPlayerLimit":true}]
 OPS
+fi
 for kv in "server-port=25566" "online-mode=false"; do
   k=${kv%%=*}
   if grep -q "^$k=" /data/server.properties; then
